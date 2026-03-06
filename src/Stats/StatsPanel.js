@@ -36,6 +36,14 @@ class StatsPanel {
             this.chart_selection = $("#chart-option")[0].selectedIndex;
             this.setChart();
         }.bind(this));
+
+        $('#fossil-save-start').on("click", async () => {
+            await FossilRecord.startRecording();
+        });
+
+        $('#fossil-save-stop').on("click", async () => {
+            await FossilRecord.stopRecording();
+        });
     }
 
     updateChart() {

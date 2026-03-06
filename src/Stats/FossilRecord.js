@@ -1,6 +1,7 @@
 const CellStates = require("../Organism/Cell/CellStates");
 const SerializeHelper = require("../Utils/SerializeHelper");
 const Species = require("./Species");
+const FossilSerializer = require("../Utils/FossilSerializer")
 
 const FossilRecord = {
     init: function(){
@@ -11,6 +12,8 @@ const FossilRecord = {
         this.min_discard = 10;
 
         this.record_size_limit = 500; // store this many data points
+
+        this.serializer = new FossilSerializer(4*1024); // Chunk size currently unused
     },
 
     setEnv: function(env) {
@@ -18,10 +21,31 @@ const FossilRecord = {
         this.setData();
     },
 
+    startRecording: async function() {
+        const opened = await this.serializer.openStream("fossils");
+        if (!opened) return;
+
+        for (let species of Object.values(this.extant_species)){
+            await this.serializer.writeSpeciesAncestry(species, species.ancestor ? species.ancestor.name : "");
+        }
+    },
+
+    stopRecording: async function() {
+        for (let species of Object.values(this.extant_species)){
+            if (species.cumulative_pop >= this.min_discard)
+                await this.serializer.writeSpeciesData(species);
+        }
+
+        await this.serializer.closeStream();
+    },
+
     addSpecies: function(org, ancestor) {
         var new_species = new Species(org.anatomy, ancestor, this.env.total_ticks);
         this.extant_species[new_species.name] = new_species;
         org.species = new_species;
+
+        this.serializer.writeSpeciesAncestry(new_species, new_species.ancestor ? new_species.ancestor.name : "")
+
         return new_species;
     },
 
@@ -53,14 +77,15 @@ const FossilRecord = {
             console.warn('Tried to fossilize non existing species.');
             return false;
         }
+        
         species.end_tick = this.env.total_ticks;
+        const do_save = species.cumulative_pop >= this.min_discard;
+        if (do_save) {
+            this.serializer.writeSpeciesData(species);
+        }
         species.ancestor = undefined; // garbage collect ancestors
         delete this.extant_species[species.name];
-        if (species.cumulative_pop >= this.min_discard) {
-            // TODO: store as extinct species
-            return true;
-        }
-        return false;
+        return do_save;
     },
 
     resurrect: function(species) {

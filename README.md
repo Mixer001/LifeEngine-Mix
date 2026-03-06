@@ -1,6 +1,4 @@
-This is the readme for my evolution simulator, The Life Engine. 
-
-FOR FEATURE REQUESTS, USE THE DISCUSSIONS TAB. FOR BUG REPORTS, USE THE ISSUES TAB. :)
+THIS IS A MODIFIED VERSION OF TLE ([WHAT'S NEW](#the-mod))
 
 # The Life Engine
 [Play here!](https://thelifeengine.net/)
@@ -9,8 +7,12 @@ The life engine is a cellular automaton designed to simulate the long term proce
 Unlike genetic algorithms, the life engine does not manually select the most "fit" organism for some given task, but rather allows true natural selection to 
 run its course. Organisms that survive, successfully produce offspring, and out-compete their neighbors naturally propogate througout the environment.
 
-This is the second version of the [original evolution simulator](https://github.com/MaxRobinsonTheGreat/EvolutionSimulator), which I started in high school.
+This is the second version of the [original evolution simulator](https://github.com/MaxRobinsonTheGreat/EvolutionSimulator).
 
+# The Mod
+This branch adds saving of the entire history of a simulation in a custom binary format (.fssl for *fossil*). These files can be read and plotted in MatPlotLib using the `fossil_viewer/plot_fossil_record.py` Python script. See `requirements.txt` for required modules (exact versions are probable not required, but the specified ones work for sure).
+
+To manage the saving of the history use the new buttons in the *Statistics* tab. **The file is written continuously as a stream, so make sure to stop the recording before attempting to do anything with it!** The recording should work on all relatively modern **Chromium** browsers.
 
 # How to Run and Modify the Code
  - [Install node and npm](https://nodejs.org/en/download/)
