@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <title>TLE Fossil View</title>
+
+        <script src="https://cdn.jsdelivr.net/npm/svg-pan-zoom@3.6.1/dist/svg-pan-zoom.min.js"></script>
+
+        <style>
+            :root {
+            /* Colors */
+            --border:#3a4b68;
+            --panel-bg:#e1e3ec;
+            --btn: #9099c2;
+            --btn-hover: #81d2c7;
+            --btn-click: #595e77;
+            --tab: #416788;
+            --tab-active: #66a39b;
+            }
+
+            html, body {
+            height: 100%;
+            margin: 0;
+            }
+
+            body {
+            background: var(--tab);
+            }
+
+            #viewer {
+            position: fixed;
+            inset: 10px;
+            overflow: hidden;
+            border-radius: 10px;
+            background: var(--panel-bg);
+            }
+
+            #tree-graph {
+            width: 100%;
+            height: 100%;
+            display: block;
+            }
+
+            #anatomy-view {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: fit-content;
+            padding: 10px;
+            background: var(--border);
+            border-radius: 10px;
+            z-index: 1000;
+            display: none;
+            }
+
+            button {
+            border: none;
+            color: black;
+            background-color: var(--btn);
+            border-radius: 8px;
+            padding: 5px 5px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 16px;
+            font-weight: bold;
+            min-width: 30px;
+            margin: 2px;
+            }
+            button:hover{
+            background-color: var(--btn-hover);
+            }
+            button:active{
+            background-color: var(--btn-click);
+            }
+
+            #anatomy-view canvas {
+            display: block;
+            margin: 5px auto 0 auto;
+            }
+        </style>
+    </head>
+    <body>
+        <script>
+            anatomies = <!--ANATOMY DICT-->;
+
+            showAnatomy = (species) => {
+                if (species in anatomies) {
+                    drawAnatomy(anatomies[species]);
+                    displayPopup();
+                }
+                else window.alert("No anatomy data found");
+            }
+        </script>
+
+        <div id='viewer'>
+            <!--SVG-->
+        </div>
+
+        <div id='anatomy-view'>
+            <button id='anatomy-close'>×</button>
+            <canvas id='anatomy-canvas' width="200" height="200"></canvas>
+        </div>
+
+        <script>
+            svgPanZoom('#tree-graph', {
+                zoomEnabled: true,
+                zoomScaleSensitivity: 1.0,
+                controlIconsEnabled: true,
+                fit: true,
+                center: true,
+                maxZoom: 50
+            });
+
+            const anatomy_viewer = document.getElementById("anatomy-view");
+            const closeBtn = document.getElementById("anatomy-close");
+            const anatomy_canvas = document.getElementById("anatomy-canvas");
+            const ctx = anatomy_canvas.getContext("2d");
+
+            closeBtn.onclick = () => {
+                anatomy_viewer.style.display = "none";
+            };
+
+            function displayPopup() {
+                anatomy_viewer.style.display = "block";
+            }
+
+            function cell_color(ctype) {
+                switch (ctype) {
+                    case 0: // mouth
+                        return "#DEB14D";
+                    case 1: // producer
+                        return "#15DE59";
+                    case 2: // mover
+                        return "#60D4FF";
+                    case 3: // killer
+                        return "#F82380";
+                    case 4: // armor
+                        return "#7230DB";
+                    case 5, 6, 7, 8: // eye
+                        return "#B6C1EA";
+                    default:
+                        return "#000000";
+                }
+            }
+
+            function drawAnatomy(anatomy) {
+                const c_size = 8;
+                ctx.fillStyle = "#000000";
+                ctx.fillRect(0, 0, anatomy_canvas.width, anatomy_canvas.height);
+                for (let c of anatomy) {
+                    console.log(c.r, c.c);
+                    ctx.fillStyle = cell_color(c.type);
+                    ctx.fillRect(
+                        anatomy_canvas.width/2 + c_size*(c.c - 0.5),
+                        anatomy_canvas.height/2 + c_size*(c.r - 0.5),
+                        c_size, c_size
+                    );
+                }
+                ctx.fill();
+            }
+        </script>
+    </body>
+</html>

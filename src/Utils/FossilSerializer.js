@@ -30,6 +30,36 @@ function toUTF8Array(str) {
     return utf8;
 }
 
+function type_id(cell) {
+    switch (cell.state.name) {
+        case "mouth":
+            return 0;
+        case "producer":
+            return 1;
+        case "mover":
+            return 2;
+        case "killer":
+            return 3;
+        case "armor":
+            return 4;
+        case "eye":
+            switch (cell.direction) {
+                case 0:
+                    return 5;
+                case 1:
+                    return 6;
+                case 2:
+                    return 7;
+                case 3:
+                    return 8;
+                default:
+                    return -1;
+            }
+        default:
+            return -1;
+    }
+}
+
 class FossilSerializer {
     // The idea was to write in chunks for better performance, but race conditions made me quit it.
     // Performance isn't that bad anyways.
@@ -147,7 +177,7 @@ class FossilSerializer {
         for (let i = 0; i < num_cells; i++){
             bytes[ind++] = species.anatomy.cells[i].loc_row;
             bytes[ind++] = species.anatomy.cells[i].loc_col;
-            bytes[ind++] = 0;
+            bytes[ind++] = type_id(species.anatomy.cells[i]);
         }
 
         this.writeBytes(bytes);

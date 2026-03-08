@@ -3,3 +3,4 @@ dist/js/bundle.js
 ./package-lock.json
 .venv
 .vscode
+__pycache__
